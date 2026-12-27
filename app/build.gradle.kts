@@ -15,10 +15,10 @@ android {
   compileSdk = 37
 
   defaultConfig {
-    applicationId = "app.marlboroadvance.mpvex"
+    applicationId = "app.marlboroadvance.pad7x"
     minSdk = 26
     targetSdk = 36
-    versionCode = 131
+    versionCode = 138
     versionName = "1.3.1"
 
     vectorDrawables {
@@ -35,7 +35,7 @@ android {
     create("standard") {
       dimension = "distribution"
       isDefault = true
-      buildConfigField("boolean", "ENABLE_UPDATE_FEATURE", "true")
+      buildConfigField("boolean", "ENABLE_UPDATE_FEATURE", "false")
       buildConfigField("boolean", "SCOPED_STORAGE_ONLY", "false")
     }
 

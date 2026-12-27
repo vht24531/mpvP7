@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    pad7.Account.setup(this)
     
     PermissionUtils.setMediaAccessLauncher(mediaAccessLauncher)
 

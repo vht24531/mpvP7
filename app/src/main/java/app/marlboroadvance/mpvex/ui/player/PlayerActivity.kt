@@ -568,6 +568,7 @@ class PlayerActivity :
 
   @RequiresApi(Build.VERSION_CODES.P)
   override fun onDestroy() {
+    pad7.Handoff.stop(this)
     Log.d(TAG, "PlayerActivity onDestroy")
 
     runCatching {
@@ -669,6 +670,7 @@ class PlayerActivity :
 
   @RequiresApi(Build.VERSION_CODES.P)
   override fun onPause() {
+    pad7.Handoff.pause(this)
     runCatching {
       val isInPip = isInPictureInPictureMode
       val shouldPause = (!audioPreferences.automaticBackgroundPlayback.get() && !isManualBackgroundPlayback) || 
@@ -702,6 +704,8 @@ class PlayerActivity :
 
   @RequiresApi(Build.VERSION_CODES.P)
   override fun finish() {
+    if (pad7.Handoff.defer(this)) return
+    pad7.Handoff.send(this)
     runCatching {
       // Don't restore UI during normal finish to prevent flickering
       // System will handle UI restoration automatically
@@ -722,6 +726,8 @@ class PlayerActivity :
 
   // finishAndRemoveTask() was added in API 21, but since our minSdk is 26, it's always available
   override fun finishAndRemoveTask() {
+    if (pad7.Handoff.defer(this)) return
+    pad7.Handoff.send(this)
     runCatching {
       // Don't restore UI during normal finish to prevent flickering
       // System will handle UI restoration automatically
@@ -738,7 +744,7 @@ class PlayerActivity :
       Log.e(TAG, "Error during finishAndRemoveTask", e)
     }
 
-    super.finishAndRemoveTask()
+    if (pad7.Handoff.active(this)) super.finish() else super.finishAndRemoveTask()
   }
 
   override fun onStop() {
@@ -878,6 +884,7 @@ class PlayerActivity :
     // NOW initialize MPV - it will find and load the scripts we just copied
     player.initialize(filesDir.path, cacheDir.path)
     mpvInitialized = true
+    pad7.Handoff.start(this)
     Log.d(TAG, "MPV initialized")
 
     // Add observer after initialization
@@ -904,6 +911,7 @@ class PlayerActivity :
 
     if (tree != null) {
       Log.d(TAG, "Syncing from user MPV directory: ${tree.uri}")
+      pad7.ShaderSync.copy(this, tree.uri)
       syncConfigFiles(tree)
       syncFonts(tree)
       Log.d(TAG, "Full MPV directory sync completed")
@@ -1678,6 +1686,7 @@ class PlayerActivity :
     // Reset AB loop values when video changes
     viewModel.clearABLoop()
 
+    pad7.Handoff.loaded(this)
     setIntentExtras(intent.extras)
 
     lifecycleScope.launch(Dispatchers.IO) {
@@ -2141,7 +2150,7 @@ class PlayerActivity :
     MPVLib.setPropertyDouble("video-zoom", state.videoZoom.toDouble())
     viewModel.setVideoZoom(state.videoZoom)
 
-    if (playerPreferences.savePositionOnQuit.get() && state.lastPosition != 0) {
+    if (!pad7.Handoff.active(this) && playerPreferences.savePositionOnQuit.get() && state.lastPosition != 0) {
       MPVLib.setPropertyInt("time-pos", state.lastPosition)
     }
   }
@@ -2271,6 +2280,7 @@ class PlayerActivity :
    * Called when activity is finishing to return data to caller.
    */
   private fun setReturnIntent() {
+    if (pad7.Handoff.active(this)) return
     Log.d(TAG, "Setting return intent")
 
     val resultIntent =
@@ -2292,6 +2302,7 @@ class PlayerActivity :
 
     // Update the intent first so getFileName uses the new intent data
     setIntent(intent)
+    pad7.Handoff.start(this)
 
     // Check if this intent has playlist information
     val hasPlaylistExtras = intent.hasExtra("playlist_id") ||

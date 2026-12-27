@@ -1,3 +1,10 @@
+# mpvP7 for Xiaomi Pad 7
+
+This unofficial fork of [mpvEx](https://github.com/marlboro-advance/mpvEx) adds optional Stremio API progress sync, shader import and a Pad 7 playback profile. The upstream release links below point to the original app.
+
+See [setup, build instructions and sync limitations](PAD7.md). The [Pad7Sync folder](pad7/Pad7Sync) contains the updated playback configuration and adaptive detail shader. Keep both files together. With hardware decoding enabled, the profile prefers HW for video up to 1920 × 1080 and leaves larger sources on the app default of HW+ first.
+
+---
 ![banner](fastlane/metadata/android/en-US/images/featureGraphic.png)
 
 # mpvExtended
