@@ -12,6 +12,7 @@ with tempfile.TemporaryDirectory() as d:
 # Execute the actual handoff against minimal Android/mpv doubles, with no network.
 stubs={
 'android/content/Context.java':'''package android.content; public class Context {
+ public Context getApplicationContext(){return this;}
  public ClipboardManager clipboard=new ClipboardManager();
  public <T> T getSystemService(Class<T> type){return type.cast(clipboard);}
 }''',
@@ -63,27 +64,81 @@ stubs={
  public void setPropertyBoolean(String k,boolean b){pause=b;} public void setPropertyDouble(String k,double t){time=t;}
  public Boolean getPropertyBoolean(String k){return k.equals("pause")&&pause;}
 }''',
+'pad7/Redirect.java':'''package pad7;
+import java.net.*;
+import javax.net.ssl.HttpsURLConnection;
+class Redirect extends HttpsURLConnection {
+ final int status;
+ final String location, type;
+ Redirect(URL u,int status,String location,String type){
+   super(u);this.status=status;this.location=location;this.type=type;
+ }
+ public int getResponseCode(){
+    assert !getInstanceFollowRedirects() && !getUseCaches();
+    assert "bytes=0-0".equals(getRequestProperty("Range"));
+    assert getRequestProperty("Authorization")==null;
+    return status;
+ }
+ public String getHeaderField(String name){if ("Content-Type".equals(name))return type; assert "Location".equals(name);return location;}
+ public void connect(){} public void disconnect(){} public boolean usingProxy(){return false;}
+ public String getCipherSuite(){return null;}
+ public java.security.cert.Certificate[] getLocalCertificates(){return null;}
+ public java.security.cert.Certificate[] getServerCertificates(){return null;}
+}''',
 'pad7/Run.java':'''package pad7; import android.app.Activity; import is.xyz.mpv.MPVLib;
 public class Run {
  public static void main(String[] args) throws Exception {
  Activity a=new Activity(); Handoff.start(a); assert !Handoff.active(a) && a.code==1;
  MPVLib player=MPVLib.INSTANCE;
- player.path="https://debrid.example/resolve/a%2Fb/Name%20Here.mkv?sig=a+B%3D&part=1&part=2#x";
- assert VideoLink.available();
- VideoLink.copy(a);
- assert a.clipboard.last.text.equals(player.path) && a.clipboard.last.sensitive;
- assert !Account.message.contains("sig=");
- player.path="http://127.0.0.1:11470/proxy/d=https%3A%2F%2Fexample.org/path?raw=%26";
- VideoLink.copy(a);
- assert a.clipboard.last.text.equals(player.path) && Account.message.contains("local");
- android.content.ClipData last=a.clipboard.last;
- for(String invalid:new String[]{null,"","content://a","/sdcard/movie","file:///tmp/x","http://","https://bad"+(char)10+"input"}){
-   player.path=invalid;
-   assert !VideoLink.available();
-   VideoLink.copy(a);
+ String torrentio="https://addon.example/resolve/premiumize/dummy-secret/abc/file.mkv";
+ String comet="https://comet.example/eyJkZWJyaWRTZXJ2aWNlcyI6W3siYXBpS2V5IjoiZHVtbXktc2VjcmV0In1dfQ==/playback/abc/0/1";
+ String cdnTarget="https://stream-eu.energycdn.com/files/a%2Fb/Name%20Here.mkv?sig=a+B%3D&part=1&part=2";
+ VideoLink.Reply media=new VideoLink.Reply(null,true);
+ for(int status:new int[]{301,302,303,307,308,200,206,403,500}){
+   String resolved=VideoLink.resolve(torrentio,u->VideoLink.inspect(new Redirect(u.toURL(),
+       u.toString().equals(torrentio)?status:206,cdnTarget,"video/mp4")));
+   if(status/100==3)assert cdnTarget.equals(resolved);else assert resolved==null;
+ }
+ String other="https://another-cdn.example/download/test?signature=a+b%2Fc";
+ String middle="https://redirect.example/id";
+ assert other.equals(VideoLink.resolve(comet,u->{
+   if(u.toString().equals(comet))return new VideoLink.Reply(middle,false);
+   if(u.toString().equals(middle))return new VideoLink.Reply(other,false);
+   return VideoLink.inspect(new Redirect(u.toURL(),200,null,"application/octet-stream"));
+ }));
+ for(String type:new String[]{"text/html",null,"application/json"}){
+   assert VideoLink.resolve(comet,u->VideoLink.inspect(new Redirect(u.toURL(),
+      u.toString().equals(comet)?302:200,other,type)))==null;
+ }
+ assert VideoLink.resolve(torrentio,u->new VideoLink.Reply(middle,false))==null;
+ assert VideoLink.resolve(comet,u->media)==null;
+ for(String url:new String[]{torrentio,comet}){
+   player.path=url;
+   assert VideoLink.available();
+   String result=VideoLink.resolve(url,u->u.toString().equals(url)?new VideoLink.Reply(cdnTarget,false):media);
+   assert cdnTarget.equals(result);
+   VideoLink.finish(a,url,result);
+   assert a.clipboard.last.text.equals(cdnTarget) && a.clipboard.last.sensitive;
+   assert !Account.message.contains("sig=");
+   android.content.ClipData last=a.clipboard.last;
+   for(String invalid:new String[]{null,"","https://stream-eu.energycdn.com/dummy%2Dsecret",url,
+       "https://stream-eu.energycdn.com/?api%4Bey=abc","https://stream-eu.energycdn.com/%252Fplayback%252Fbad",
+       "http://stream-eu.energycdn.com/video","https://user:pass@stream-eu.energycdn.com/video","https://127.0.0.1/video",
+       "https://"+new java.net.URI(url).getHost()+"/file.mkv","https://stream-eu.energycdn.com/a"+(char)10+"b"}){
+       String blocked=VideoLink.resolve(url,u->u.toString().equals(url)?new VideoLink.Reply(invalid,false):media);
+       assert blocked==null;
+       VideoLink.finish(a,url,blocked);
+       assert a.clipboard.last==last;
+   }
+   assert VideoLink.resolve(url,u->{throw new java.io.IOException();})==null;
+   player.path="file:///tmp/changed";
+   VideoLink.finish(a,url,result);
    assert a.clipboard.last==last;
  }
- System.out.println("Signed URL, proxy, playlist changes, sensitive flag and non-network checks passed");
+ for(String local:new String[]{null,"file:///tmp/a","http://127.0.0.1:11470/file","https://localhost/a","https://127.0.0.1/a"}){
+    assert VideoLink.resolve(local,u->{throw new AssertionError();})==null;
+ }
+ System.out.println("Redirect, credential rejection, playlist, sensitive flag and no-fallback tests passed");
  Account.on=true; a.caller="another"; Handoff.start(a); assert !Handoff.active(a);
  a.caller="com.stremio.one";a.intent.data.put("position",0);a.intent.data.put("startfrom",55000);
  MPVLib m=MPVLib.INSTANCE;m.time=123;Handoff.start(a);Handoff.latest.answer(-1);Handoff.loaded(a);

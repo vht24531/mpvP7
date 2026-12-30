@@ -1,16 +1,18 @@
-# mpvP7 revision 11 • Stremio API test build
+# mpvP7 revision 12 • Stremio API test build
 
-Based on mpvEx 1.3.1 (2afbe2fd039bd68eb2001849bc09247dedb05893), application ID app.marlboroadvance.pad7x, build 1412. Android ARM64 only. Retains the upstream license. Personal build with an independent signing key. The upstream version name still reads 1.3.1.
+Based on mpvEx 1.3.1 (2afbe2fd039bd68eb2001849bc09247dedb05893), application ID app.marlboroadvance.pad7x, build 1422. Android ARM64 only. Retains the upstream license. Personal build with an independent signing key. The upstream version name still reads 1.3.1.
 
 ## Copy video link
 
 Revision 11 replaces the settings-only component that crashed the player menu in r10 with a Material text button. For that crash, restart the app and install this update. Keep the database intact.
 
-During HTTP or HTTPS playback, open **⋮ → Copy video link**. The player copies the current playlist URL before redirects, including the original path and query string. This works with sync off. Treat the link as private because it can contain a debrid token. Links can expire or require headers. If Stremio only supplies a local address, the clipboard contains that local address and the player warns you. It cannot infer a missing provider URL.
+Open **⋮ → Copy video link** during playback. A tap requests a one-byte range from the current HTTPS URL, following up to five HTTPS redirects. It checks for a successful video, audio or binary response on a different host. The destination can be on any CDN. The app preserves its signed query parameters, checks for common credential markers and rejects reflected Torrentio and Comet keys. Keep signed file links private. They may expire, depend on the originating IP or count against your quota.
+
+The player leaves the clipboard unchanged on failure, local streams, proxy-only responses, unredirected or same-host downloads and playlist changes. Earlier builds copied the original add-on address. If you shared it, rotate the Premiumize key and reconfigure your add-ons.
 
 ## Setup
 
-Install over r9 or r10. Open **Preferences → Advanced → Stremio sync** or hold the launcher icon and choose Stremio sync. Use the same account as in Stremio. Enter your email and password or leave email empty to use a session key. Opening settings checks the saved session with Stremio and shows your email or account ID. An unsuccessful check leaves the saved session intact.
+Install over r11. Open **Preferences → Advanced → Stremio sync** or hold the launcher icon and choose Stremio sync. Use the same account as in Stremio. Enter your email and password or leave email empty to use a session key. Opening settings checks the saved session with Stremio and shows your email or account ID. An unsuccessful check leaves the saved session intact.
 
 **Switch account** verifies the new session and library access before replacing the current session. Signing in turns on API sync. **Pause sync** keeps your login and stops direct API sync. **Sign out** removes the local session only. These controls cannot cancel a request already sent. Close playback before changing accounts and reopen from Stremio afterwards. Changing the account in Stremio does not automatically change it in mpvP7.
 
@@ -61,9 +63,9 @@ Use JDK 21, Android SDK 37 with build-tools 37.0.0, Bash, Python 3, curl, unzip 
     export P7_KEYSTORE=/absolute/path/to/mpvP7-signing.p12
     read -rs P7_PASSWORD
     export P7_PASSWORD
-    bash pad7/tools/build.sh mpvP7-r11-arm64.apk
+    bash pad7/tools/build.sh mpvP7-r12-arm64.apk
     unset P7_PASSWORD
 
 The delivered build used this release overlay with Android 35 compile stubs and javac source/target 8, D8 and build tools 37. It preserves the upstream native libraries. The Gradle source has corresponding hooks for development but the full Gradle build was not tested. Compiled APK hooks, version, alignment and signing verified. No physical tablet or live account test.
 
-APK SHA-256 9120f0e9a8c96504da9abdb589ca745dbd2866cee7e45daa694a3081509c14bc
+APK SHA-256 11e0d4b238abc40f4e08a466cecef6a54fc0f781796c6c4ae5c22cda72c8d780

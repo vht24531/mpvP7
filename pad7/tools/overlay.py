@@ -121,7 +121,7 @@ while off<len(b):
             if n<len(ids) and ids[n]==0x0101021b and not versions:
                 versions+=1
                 assert struct.unpack_from("<I",b,at+16)[0]==1312
-                struct.pack_into("<I",b,at+16,1412)
+                struct.pack_into("<I",b,at+16,1422)
             if n<len(ids) and ids[n]==0x0101001d:
                 assert struct.unpack_from('<I',b,at+16)[0]==2
                 struct.pack_into('<I',b,at+16,1)
