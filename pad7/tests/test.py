@@ -11,7 +11,24 @@ with tempfile.TemporaryDirectory() as d:
  assert anchor=='tt13623608:1:10' and length=='10' and zlib.decompress(base64.b64decode(data))==bytes([2,2])
 # Execute the actual handoff against minimal Android/mpv doubles, with no network.
 stubs={
-'android/content/Context.java':'package android.content; public class Context {}',
+'android/content/Context.java':'''package android.content; public class Context {
+ public ClipboardManager clipboard=new ClipboardManager();
+ public <T> T getSystemService(Class<T> type){return type.cast(clipboard);}
+}''',
+'android/content/ClipboardManager.java':'''package android.content; public class ClipboardManager {
+ public ClipData last;
+ public void setPrimaryClip(ClipData data){last=data;}
+}''',
+'android/content/ClipData.java':'''package android.content; public class ClipData {
+ public String text; public boolean sensitive;
+ public static ClipData newPlainText(String title,String value){ClipData d=new ClipData();d.text=value;return d;}
+ public ClipData getDescription(){return this;}
+ public void setExtras(android.os.PersistableBundle b){sensitive=b.flag;}
+}''',
+'android/os/PersistableBundle.java':'''package android.os; public class PersistableBundle {
+ public boolean flag;
+ public void putBoolean(String key,boolean value){flag=key.equals("android.content.extra.IS_SENSITIVE")&&value;}
+}''',
 'android/content/Intent.java':'''package android.content; public class Intent {
  public java.util.Map<String,Object> data=new java.util.HashMap<>();
  public java.util.Map<String,Object> getExtras(){return data;}
@@ -36,10 +53,12 @@ stubs={
  static int generation;static boolean on;
  static java.util.concurrent.Executor worker=r->{};
  static String read(Context c){return "";} static boolean enabled(Context c){return on;}
- static void toast(Context c,String m){}
+ static String message;static void toast(Context c,String m){message=m;}
 }''',
 'is/xyz/mpv/MPVLib.java':'''package is.xyz.mpv; public class MPVLib {
  public static MPVLib INSTANCE=new MPVLib(); public double time; public boolean pause;
+ public String path;
+ public String getPropertyString(String k){assert k.equals("path");return path;}
  public Double getPropertyDouble(String k){return k.equals("time-pos")?time:3200.0;}
  public void setPropertyBoolean(String k,boolean b){pause=b;} public void setPropertyDouble(String k,double t){time=t;}
  public Boolean getPropertyBoolean(String k){return k.equals("pause")&&pause;}
@@ -48,6 +67,23 @@ stubs={
 public class Run {
  public static void main(String[] args) throws Exception {
  Activity a=new Activity(); Handoff.start(a); assert !Handoff.active(a) && a.code==1;
+ MPVLib player=MPVLib.INSTANCE;
+ player.path="https://debrid.example/resolve/a%2Fb/Name%20Here.mkv?sig=a+B%3D&part=1&part=2#x";
+ assert VideoLink.available();
+ VideoLink.copy(a);
+ assert a.clipboard.last.text.equals(player.path) && a.clipboard.last.sensitive;
+ assert !Account.message.contains("sig=");
+ player.path="http://127.0.0.1:11470/proxy/d=https%3A%2F%2Fexample.org/path?raw=%26";
+ VideoLink.copy(a);
+ assert a.clipboard.last.text.equals(player.path) && Account.message.contains("local");
+ android.content.ClipData last=a.clipboard.last;
+ for(String invalid:new String[]{null,"","content://a","/sdcard/movie","file:///tmp/x","http://","https://bad"+(char)10+"input"}){
+   player.path=invalid;
+   assert !VideoLink.available();
+   VideoLink.copy(a);
+   assert a.clipboard.last==last;
+ }
+ System.out.println("Signed URL, proxy, playlist changes, sensitive flag and non-network checks passed");
  Account.on=true; a.caller="another"; Handoff.start(a); assert !Handoff.active(a);
  a.caller="com.stremio.one";a.intent.data.put("position",0);a.intent.data.put("startfrom",55000);
  MPVLib m=MPVLib.INSTANCE;m.time=123;Handoff.start(a);Handoff.latest.answer(-1);Handoff.loaded(a);
@@ -136,5 +172,5 @@ public class Run {
 with tempfile.TemporaryDirectory() as d:
  for path,body in stubs.items():
   f=Path(d)/path;f.parent.mkdir(exist_ok=True,parents=True);f.write_text(body)
- subprocess.run(['javac','-cp',str(jar),'-d',d,*stubs,*[src/name for name in ['Cloud.java','Library.java','Handoff.java','Progress.java']],root/'pad7/tests/Checks.java'],cwd=d,check=True)
+ subprocess.run(['javac','-cp',str(jar),'-d',d,*stubs,*[src/name for name in ['Cloud.java','Library.java','Handoff.java','Progress.java','VideoLink.java']],root/'pad7/tests/Checks.java'],cwd=d,check=True)
  subprocess.run(['java','-ea','-cp',d+':'+str(jar),'pad7.Run'],check=True)

@@ -72,6 +72,27 @@ settings.write_text(s)
 row=root/'smali/pad7/SyncRow.smali'
 row.parent.mkdir(exist_ok=True)
 row.write_bytes(Path(__file__).with_name('SyncRow.smali').read_bytes())
+# The More sheet renders its statistics heading immediately after the controls.
+more=p.parent/'controls/components/sheets/MoreSheetKt$$ExternalSyntheticLambda12.smali'
+s=more.read_text()
+heading='    const v1, 0x7f10018b'
+once(heading,"""    const v1, 0x5710ba10
+    invoke-virtual {v8, v1}, Landroidx/compose/runtime/GapComposer;->startReplaceGroup(I)V
+    invoke-static {}, Lpad7/VideoLink;->available()Z
+    move-result v1
+    if-eqz v1, :p7_no_link
+    invoke-static {v8}, Lpad7/LinkRow;->render(Landroidx/compose/runtime/GapComposer;)V
+    :p7_no_link
+    const/4 v1, 0x0
+    invoke-virtual {v8, v1}, Landroidx/compose/runtime/GapComposer;->end(Z)V
+"""+heading)
+more.write_text(s)
+# Reuse the release's Compose preference bridge with a different action.
+s=row.read_text().replace('Lpad7/SyncRow;', 'Lpad7/LinkRow;')
+once('Lpad7/Account;->show(', 'Lpad7/VideoLink;->copy(')
+once('"Stremio sync"', '"Copy video link"')
+once('"Account and playback progress"', '"Copy the current download URL"')
+row.with_name('LinkRow.smali').write_text(s)
 for file in (root/'smali').rglob('*.smali'):
     data=file.read_bytes()
     out=data
@@ -101,7 +122,7 @@ while off<len(b):
             if n<len(ids) and ids[n]==0x0101021b and not versions:
                 versions+=1
                 assert struct.unpack_from("<I",b,at+16)[0]==1312
-                struct.pack_into("<I",b,at+16,1392)
+                struct.pack_into("<I",b,at+16,1402)
             if n<len(ids) and ids[n]==0x0101001d:
                 assert struct.unpack_from('<I',b,at+16)[0]==2
                 struct.pack_into('<I',b,at+16,1)

@@ -144,6 +144,14 @@ val scope = rememberCoroutineScope()
       }
 
 
+      if (pad7.VideoLink.available()) {
+        me.zhanghai.compose.preference.Preference(
+          title = { Text("Copy video link") },
+          summary = { Text("Copy the current download URL") },
+          onClick = { pad7.VideoLink.copy(context) },
+        )
+      }
+
       Text(
         text = stringResource(R.string.player_sheets_stats_page_title),
         style = MaterialTheme.typography.titleMedium,

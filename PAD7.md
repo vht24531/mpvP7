@@ -1,10 +1,14 @@
-# mpvP7 revision 9 • Stremio API test build
+# mpvP7 revision 10 • Stremio API test build
 
-Based on mpvEx 1.3.1 (2afbe2fd039bd68eb2001849bc09247dedb05893), application ID app.marlboroadvance.pad7x, build 1392. Android ARM64 only. Retains the upstream license. Personal build with an independent signing key. The upstream version name still reads 1.3.1.
+Based on mpvEx 1.3.1 (2afbe2fd039bd68eb2001849bc09247dedb05893), application ID app.marlboroadvance.pad7x, build 1402. Android ARM64 only. Retains the upstream license. Personal build with an independent signing key. The upstream version name still reads 1.3.1.
+
+## Copy video link
+
+During HTTP or HTTPS playback, open **⋮ → Copy video link**. The player copies the current playlist URL before redirects, including the original path and query string. This works with sync off. Treat the link as private because it can contain a debrid token. Links can expire or require headers. If Stremio only supplies a local address, the clipboard contains that local address and the player warns you. It cannot infer a missing provider URL.
 
 ## Setup
 
-Install over r8. Open **Preferences → Advanced → Stremio sync** or hold the launcher icon and choose Stremio sync. Use the same account as in Stremio. Enter your email and password or leave email empty to use a session key. Opening settings checks the saved session with Stremio and shows your email or account ID. An unsuccessful check leaves the saved session intact.
+Install over r9. Open **Preferences → Advanced → Stremio sync** or hold the launcher icon and choose Stremio sync. Use the same account as in Stremio. Enter your email and password or leave email empty to use a session key. Opening settings checks the saved session with Stremio and shows your email or account ID. An unsuccessful check leaves the saved session intact.
 
 **Switch account** verifies the new session and library access before replacing the current session. Signing in turns on API sync. **Pause sync** keeps your login and stops direct API sync. **Sign out** removes the local session only. These controls cannot cancel a request already sent. Close playback before changing accounts and reopen from Stremio afterwards. Changing the account in Stremio does not automatically change it in mpvP7.
 
@@ -55,9 +59,9 @@ Use JDK 21, Android SDK 37 with build-tools 37.0.0, Bash, Python 3, curl, unzip 
     export P7_KEYSTORE=/absolute/path/to/mpvP7-signing.p12
     read -rs P7_PASSWORD
     export P7_PASSWORD
-    bash pad7/tools/build.sh mpvP7-r9-arm64.apk
+    bash pad7/tools/build.sh mpvP7-r10-arm64.apk
     unset P7_PASSWORD
 
 The delivered build used this release overlay with Android 35 compile stubs and javac source/target 8, D8 and build tools 37. It preserves the upstream native libraries. The Gradle source has corresponding hooks for development but the full Gradle build was not tested. Compiled APK hooks, version, alignment and signing verified. No physical tablet or live account test.
 
-APK SHA-256 352002ded3f4af87ae730c2e0dd2fb0d3aad47e144a318d0adf10b78ff282f7a
+APK SHA-256 817d8b26bdd27b599c9c9858350a8773c2c1a4098c189ff0ffa41dc20b9eb4da

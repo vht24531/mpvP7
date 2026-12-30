@@ -18,7 +18,7 @@ android {
     applicationId = "app.marlboroadvance.pad7x"
     minSdk = 26
     targetSdk = 36
-    versionCode = 139
+    versionCode = 140
     versionName = "1.3.1"
 
     vectorDrawables {

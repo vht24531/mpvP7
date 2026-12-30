@@ -4,6 +4,8 @@ This unofficial fork of [mpvEx](https://github.com/marlboro-advance/mpvEx) adds 
 
 [Download the latest ARM64 APK](https://github.com/vht24531/mpvP7/releases/latest). Open **Preferences → Advanced → Stremio sync** to verify or switch accounts, pause sync or sign out.
 
+During streaming, use **⋮ → Copy video link** to copy the current HTTP(S) URL. Keep signed links private.
+
 See [setup, build instructions and sync limitations](PAD7.md). The [Pad7Sync folder](pad7/Pad7Sync) contains the updated playback configuration and adaptive detail shader. Keep both files together. With hardware decoding enabled, the profile prefers HW for video up to 1920 × 1080 and leaves larger sources on the app default of HW+ first.
 
 ---
