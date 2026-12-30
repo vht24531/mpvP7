@@ -145,11 +145,9 @@ val scope = rememberCoroutineScope()
 
 
       if (pad7.VideoLink.available()) {
-        me.zhanghai.compose.preference.Preference(
-          title = { Text("Copy video link") },
-          summary = { Text("Copy the current download URL") },
-          onClick = { pad7.VideoLink.copy(context) },
-        )
+        TextButton(onClick = { pad7.VideoLink.copy(context) }) {
+          Text("Copy video link")
+        }
       }
 
       Text(

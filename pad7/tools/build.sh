@@ -33,5 +33,6 @@ zipalign -f -P 16 4 unsigned.apk aligned.apk
 apksigner sign --ks "$P7_KEYSTORE" --ks-pass env:P7_PASSWORD --out "$out" aligned.apk
 apksigner verify --verbose "$out"
 zipalign -c -P 16 4 "$out"
+python3 "$root/pad7/tests/check_link_button.py" "$out"
 aapt dump badging "$out" | grep -E '^package:|^application-label:'
 sha256sum "$out"

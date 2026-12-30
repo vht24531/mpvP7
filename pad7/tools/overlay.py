@@ -87,12 +87,11 @@ once(heading,"""    const v1, 0x5710ba10
     invoke-virtual {v8, v1}, Landroidx/compose/runtime/GapComposer;->end(Z)V
 """+heading)
 more.write_text(s)
-# Reuse the release's Compose preference bridge with a different action.
-s=row.read_text().replace('Lpad7/SyncRow;', 'Lpad7/LinkRow;')
-once('Lpad7/Account;->show(', 'Lpad7/VideoLink;->copy(')
-once('"Stremio sync"', '"Copy video link"')
-once('"Account and playback progress"', '"Copy the current download URL"')
-row.with_name('LinkRow.smali').write_text(s)
+# Player sheets have no LocalPreferenceTheme. Use the same Material button as the timer.
+for name in ('LinkRow.smali','LinkLabel.smali'):
+    bridge=Path(__file__).with_name(name).read_text()
+    assert 'compose/preference' not in bridge
+    row.with_name(name).write_text(bridge)
 for file in (root/'smali').rglob('*.smali'):
     data=file.read_bytes()
     out=data
@@ -122,7 +121,7 @@ while off<len(b):
             if n<len(ids) and ids[n]==0x0101021b and not versions:
                 versions+=1
                 assert struct.unpack_from("<I",b,at+16)[0]==1312
-                struct.pack_into("<I",b,at+16,1402)
+                struct.pack_into("<I",b,at+16,1412)
             if n<len(ids) and ids[n]==0x0101001d:
                 assert struct.unpack_from('<I',b,at+16)[0]==2
                 struct.pack_into('<I',b,at+16,1)
