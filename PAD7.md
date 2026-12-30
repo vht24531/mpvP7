@@ -1,10 +1,12 @@
-# mpvP7 revision 8 • Stremio API test build
+# mpvP7 revision 9 • Stremio API test build
 
-Based on mpvEx 1.3.1 (2afbe2fd039bd68eb2001849bc09247dedb05893), application ID app.marlboroadvance.pad7x, build 1382. Android ARM64 only. Retains the upstream license. Personal build with an independent signing key. The upstream version name still reads 1.3.1.
+Based on mpvEx 1.3.1 (2afbe2fd039bd68eb2001849bc09247dedb05893), application ID app.marlboroadvance.pad7x, build 1392. Android ARM64 only. Retains the upstream license. Personal build with an independent signing key. The upstream version name still reads 1.3.1.
 
 ## Setup
 
-Install over r7. Open mpvP7 directly from the launcher. In Stremio sync, sign in with email and password or leave email empty and enter your existing Stremio session key. Wait for the success message. Hold the launcher icon and select Stremio sync to disable or sign in again. Some launchers hide dynamic shortcuts. Use the same account as Stremio. This version does not detect account or profile switches. Disable sync before switching accounts. Disabling deletes the local session file and cannot recall an in-flight network request. It does not revoke the remote session.
+Install over r8. Open **Preferences → Advanced → Stremio sync** or hold the launcher icon and choose Stremio sync. Use the same account as in Stremio. Enter your email and password or leave email empty to use a session key. Opening settings checks the saved session with Stremio and shows your email or account ID. An unsuccessful check leaves the saved session intact.
+
+**Switch account** verifies the new session and library access before replacing the current session. Signing in turns on API sync. **Pause sync** keeps your login and stops direct API sync. **Sign out** removes the local session only. These controls cannot cancel a request already sent. Close playback before changing accounts and reopen from Stremio afterwards. Changing the account in Stremio does not automatically change it in mpvP7.
 
 Only the session key is saved, encrypted using Android Keystore AES-GCM in the private no-backup directory. Do not send credentials, full playback URLs or exported logs to others. For troubleshooting filter the log to Pad7Sync. Use only trusted scripts and configurations. The standard APK can request shared storage access and retains upstream update UI. Avoid replacing it with upstream updates.
 
@@ -40,7 +42,7 @@ The target is one externally launched video at a time. Supports IMDb media IDs a
 
 ## Verify
 
-Use a test title. Start at zero with an existing local history entry. Verify the start, advance, play 20 seconds, pause, exit and check the same account on a second device. Repeat after a rewind. Check Pad7Sync for r8 source, observedMs, matched, submitted or complete, and verify. A saved log means the API returned success. The second device verifies the resulting library state. Check that a local file keeps upstream resume behavior.
+Use a test title. Start at zero with an existing local history entry. Verify the start, advance, play 20 seconds, pause, exit and check the same account on a second device. Repeat after a rewind. Check Pad7Sync for r9 source, observedMs, matched, submitted or complete, and verify. A saved log means the API returned success. The second device verifies the resulting library state. Check that a local file keeps upstream resume behavior.
 
 Offline fixture and handoff tests use JDK 21, Python 3 and org.json 20250517 (SHA-256 3ea61b2a06e31edf1c91134fe9106b0ebb16628be169f3db75bc7a2b06b45796).
 
@@ -53,9 +55,9 @@ Use JDK 21, Android SDK 37 with build-tools 37.0.0, Bash, Python 3, curl, unzip 
     export P7_KEYSTORE=/absolute/path/to/mpvP7-signing.p12
     read -rs P7_PASSWORD
     export P7_PASSWORD
-    bash pad7/tools/build.sh mpvP7-r8-arm64.apk
+    bash pad7/tools/build.sh mpvP7-r9-arm64.apk
     unset P7_PASSWORD
 
 The delivered build used this release overlay with Android 35 compile stubs and javac source/target 8, D8 and build tools 37. It preserves the upstream native libraries. The Gradle source has corresponding hooks for development but the full Gradle build was not tested. Compiled APK hooks, version, alignment and signing verified. No physical tablet or live account test.
 
-APK SHA-256 ef37159451ad519dcc725d538de5480f0cb7514b259cd5de77b8a00bef72c7ac
+APK SHA-256 352002ded3f4af87ae730c2e0dd2fb0d3aad47e144a318d0adf10b78ff282f7a

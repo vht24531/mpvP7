@@ -247,6 +247,14 @@ object AdvancedPreferencesScreen : Screen {
             .fillMaxSize()
             .padding(padding),
         ) {
+          item {
+            Preference(
+              title = { Text(text = "Stremio sync") },
+              summary = { Text(text = "Account and playback progress") },
+              onClick = { pad7.Account.show(context) },
+            )
+          }
+
           // Backup & Restore Section
           item {
             PreferenceSectionHeader(title = "Backup & Restore")

@@ -45,6 +45,18 @@ class Cloud {
         if(key.isEmpty())throw new IOException();
         return key;
     }
+    static String accountLabel(JSONObject result) throws Failure {
+        JSONObject user=result.optJSONObject("user");
+        if(user==null)user=result;
+        for(String field:new String[]{"email","_id","id"}){
+            Object value=user.opt(field);
+            if(value instanceof String && !((String)value).trim().isEmpty())return ((String)value).trim();
+        }
+        throw new Failure("ACCOUNT_UNAVAILABLE");
+    }
+    String identity() throws Exception {
+        return accountLabel(request("https://api.strem.io/api/getUser",new JSONObject().put("authKey",key)).getJSONObject("result"));
+    }
     String key;
     Cloud(String key){this.key=key;}
     JSONObject body() throws Exception {return new JSONObject().put("collection","libraryItem").put("authKey",key);}

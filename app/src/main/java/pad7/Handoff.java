@@ -47,7 +47,7 @@ public final class Handoff implements Runnable {
         // A null Android result leaves the external player callback without a position.
         a.setResult(Activity.RESULT_CANCELED);
         String url=intent.getDataString();
-        Log.i(TAG,"r8 API only startMs="+h.start);
+        Log.i(TAG,"r9 API only startMs="+h.start);
         Account.worker.execute(()->{
             try{
                 if(!h.valid())return;
@@ -57,7 +57,7 @@ public final class Handoff implements Runnable {
                 main.post(()->h.answer(ms));
                 s.index();
                 h.remote=s;
-                Log.i(TAG,"r8 matched "+match.type);
+                Log.i(TAG,"r9 matched "+match.type);
             }catch(Exception e){
                 main.post(()->h.answer(-1));
                 h.warn("Could not match or load this Stremio item. Sync skipped.");
@@ -66,7 +66,7 @@ public final class Handoff implements Runnable {
     }
     boolean valid(){return latest==this && gen==Account.generation;}
     void warn(String message){
-        Log.w(TAG,"r8 "+message);
+        Log.w(TAG,"r9 "+message);
         if(!warned && valid()){warned=true;main.post(()->Account.toast(app,message));}
     }
     public static void loaded(Activity a){
@@ -97,9 +97,9 @@ public final class Handoff implements Runnable {
         if(done||started||!loaded||latest!=this)return;
         started=true;
         start=cloudMs>=0?cloudMs:incoming;
-        Log.i(TAG,"r8 source="+(cloudMs>=0?"api":"intent")+" resumeMs="+start+" intentMs="+incoming);
+        Log.i(TAG,"r9 source="+(cloudMs>=0?"api":"intent")+" resumeMs="+start+" intentMs="+incoming);
         try{MPVLib.INSTANCE.setPropertyDouble("time-pos",start/1000.0);}
-        catch(Exception e){Log.w(TAG,"r8 initial seek unavailable");}
+        catch(Exception e){Log.w(TAG,"r9 initial seek unavailable");}
         if(held)try{MPVLib.INSTANCE.setPropertyBoolean("pause",false);}catch(RuntimeException ignored){}
         sentAt=SystemClock.elapsedRealtime();
         main.postDelayed(this,300);
@@ -114,7 +114,7 @@ public final class Handoff implements Runnable {
             if(progress.duration<=0)return;
             if(!ready && p>=start-2500){
                 ready=true;first=p;
-                Log.i(TAG,"r8 observedMs="+p);
+                Log.i(TAG,"r9 observedMs="+p);
             }
             if(!ready)return;
             if(Math.abs(p-first)>=300)advanced=true;
@@ -136,12 +136,12 @@ public final class Handoff implements Runnable {
             if(!valid()||n!=serial||remote==null)return;
             try{
                 String status=remote.write(p,d,()->valid()&&n==serial);
-                Log.i(TAG,"r8 "+(status.equals("saved")?"submitted":status)+" positionMs="+p);
+                Log.i(TAG,"r9 "+(status.equals("saved")?"submitted":status)+" positionMs="+p);
                 if(status.equals("saved")||status.equals("complete")||status.equals("duplicate")){
                     verify(n,remote.last,true);
                 }
                 if(status.equals("conflict"))warn("Progress changed elsewhere. Sync stopped for this session.");
-            }catch(Exception ex){Log.w(TAG,"r8 write failed "+Cloud.reason(ex));warn("Stremio progress update failed. Check connection or sign in again.");}
+            }catch(Exception ex){Log.w(TAG,"r9 write failed "+Cloud.reason(ex));warn("Stremio progress update failed. Check connection or sign in again.");}
         });
     }
     void verify(int n,int target,boolean allowRetry){
@@ -149,20 +149,20 @@ public final class Handoff implements Runnable {
             if(!valid()||serial!=n||remote.blocked)return;
             try{
                 long actual=remote.readBack();
-                Log.i(TAG,"r8 verify expectedMs="+target+" actualMs="+actual+" previousMs="+remote.priorOffset);
+                Log.i(TAG,"r9 verify expectedMs="+target+" actualMs="+actual+" previousMs="+remote.priorOffset);
                 if(actual==target || !valid() || n!=serial)return;
                 if(allowRetry){
                     main.postDelayed(()->Account.worker.execute(()->{
                         if(!valid()||serial!=n||remote.blocked)return;
                         try{
                             String status=remote.recover(()->valid()&&n==serial,done&&!waiting);
-                            Log.i(TAG,"r8 recovery="+status+" targetMs="+target);
+                            Log.i(TAG,"r9 recovery="+status+" targetMs="+target);
                             if(status.equals("retried"))verify(n,target,false);
                             else if(status.equals("conflict"))conflict(n);
-                        }catch(Exception e){Log.w(TAG,"r8 recovery failed "+Cloud.reason(e));warn("Stremio progress could not be verified.");}
+                        }catch(Exception e){Log.w(TAG,"r9 recovery failed "+Cloud.reason(e));warn("Stremio progress could not be verified.");}
                     }),1100);
                 }else conflict(n);
-            }catch(Exception e){Log.w(TAG,"r8 followup failed "+Cloud.reason(e));}
+            }catch(Exception e){Log.w(TAG,"r9 followup failed "+Cloud.reason(e));}
         }),1800);
     }
     void conflict(int n){
@@ -203,10 +203,10 @@ public final class Handoff implements Runnable {
             try{
                 if(h.valid()&&h.remote!=null&&h.remote.last==target&&!h.remote.blocked){
                     long got=h.remote.readBack();
-                    Log.i(TAG,"r8 foreground targetMs="+target+" actualMs="+got);
+                    Log.i(TAG,"r9 foreground targetMs="+target+" actualMs="+got);
                     if(got!=target && h.valid() && h.waiting){
                         String status=h.remote.recover(()->h.valid()&&h.waiting);
-                        Log.i(TAG,"r8 foreground recovery="+status);
+                        Log.i(TAG,"r9 foreground recovery="+status);
                         if(status.equals("retried")||status.equals("confirmed"))got=h.remote.readBack();
                     }
                     result=got==target?"verified":"mismatch";
@@ -221,7 +221,7 @@ public final class Handoff implements Runnable {
         if(!waiting)return;
         waiting=false;
         if(sessions.get(a)!=this)return;
-        Log.i(TAG,"r8 before return="+outcome);
+        Log.i(TAG,"r9 before return="+outcome);
         if(!"verified".equals(outcome))warn("Could not confirm Stremio save ("+outcome+").");
         a.finish();
     }

@@ -63,6 +63,15 @@ s=main.read_text()
 line='    invoke-super {p0, p1}, Landroidx/activity/ComponentActivity;->onCreate(Landroid/os/Bundle;)V'
 once(line,line+'\n    invoke-static/range {p0 .. p0}, Lpad7/Account;->setup(Landroid/app/Activity;)V')
 main.write_text(s)
+# R8 merged the Advanced section header into this synthetic lambda.
+settings=main.parent/'ui/preferences/ComposableSingletons$AboutScreenKt$$ExternalSyntheticLambda2.smali'
+s=settings.read_text()
+label='    const-string p3, "Backup & Restore"'
+once(label,'    invoke-static {p2}, Lpad7/SyncRow;->render(Landroidx/compose/runtime/GapComposer;)V\n'+label)
+settings.write_text(s)
+row=root/'smali/pad7/SyncRow.smali'
+row.parent.mkdir(exist_ok=True)
+row.write_bytes(Path(__file__).with_name('SyncRow.smali').read_bytes())
 for file in (root/'smali').rglob('*.smali'):
     data=file.read_bytes()
     out=data
@@ -92,7 +101,7 @@ while off<len(b):
             if n<len(ids) and ids[n]==0x0101021b and not versions:
                 versions+=1
                 assert struct.unpack_from("<I",b,at+16)[0]==1312
-                struct.pack_into("<I",b,at+16,1382)
+                struct.pack_into("<I",b,at+16,1392)
             if n<len(ids) and ids[n]==0x0101001d:
                 assert struct.unpack_from('<I',b,at+16)[0]==2
                 struct.pack_into('<I',b,at+16,1)

@@ -19,6 +19,10 @@ public class Checks {
     void put(JSONObject row){writes++;item=row;}
  }
  public static void main(String[] args) throws Exception {
+    assert Cloud.accountLabel(new JSONObject().put("email"," test@example.org ")).equals("test@example.org");
+    assert Cloud.accountLabel(new JSONObject().put("user",new JSONObject().put("_id","abc"))).equals("abc");
+    try {Cloud.accountLabel(new JSONObject().put("authKey","dummy")); throw new AssertionError();}
+    catch(Cloud.Failure expected){assert expected.getMessage().equals("ACCOUNT_UNAVAILABLE");}
     Fake api=new Fake();
     Library m=new Library(link);
     assert m.video().equals(id+":1:2");
